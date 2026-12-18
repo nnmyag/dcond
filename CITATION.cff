@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the paper below and this deposit."
+title: "anicond: isotropic and anisotropic (DM, VN, tract-based) conductivity of the brain"
+version: 1.2.0
+license: CC-BY-4.0
+date-released: 2026-12-18
+authors:
+  - family-names: "<FAMILY NAME>"
+    given-names: "<GIVEN NAME>"
+    affiliation: "<AFFILIATION>"
+identifiers:
+  - type: doi
+    value: "<ZENODO DOI>"
+preferred-citation:
+  type: article
+  title: "Tract-based Anisotropic Conductivity Modeling of the Human Brain: Implications for tDCS and TMS"
+  authors:
+    - family-names: "<FAMILY NAME>"
+      given-names: "<GIVEN NAME>"
+  journal: "<JOURNAL (to be added after publication)>"
+  year: 2026

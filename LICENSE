@@ -1,0 +1,21 @@
+anicond: isotropic and anisotropic (DM, VN, tract-based) conductivity of the brain
+Copyright (c) 2026 <AUTHORS>
+
+Code (anicond/, examples/, tests/, quickstart.py) and results (results/)
+------------------------------------------------------------------------
+Licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+Legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+You are free to share (copy and redistribute) and adapt (remix, transform, build upon) this material for any
+purpose, even commercially, under this term:
+  Attribution - you must give appropriate credit, provide a link to the license, and indicate if changes were
+  made. For this work, appropriate credit means citing the paper and this deposit as given in CITATION.cff
+  (the paper's reference will be added when it is published).
+
+The material is provided "as is", without warranty of any kind (Section 5 of the legal code).
+
+Sample data (data/)
+-------------------
+Derived from subject IXI258 of the IXI dataset (https://brain-development.org/ixi-dataset), which is distributed
+under the Creative Commons Attribution-ShareAlike 3.0 Unported License (CC BY-SA 3.0,
+https://creativecommons.org/licenses/by-sa/3.0/legalcode). The derived data are shared under the same license.

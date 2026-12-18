@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anicond"
+version = "1.2.0"
+description = "Isotropic conductivity maps and DM, VN, tract-based (TB) anisotropic conductivity tensors of the brain from tissue labels, DWI or whole-brain tracts"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "nibabel>=5.0",
+    "dipy>=1.7",
+    "scikit-image>=0.19",   # DIPY's median_otsu uses its Otsu threshold when installed (as in the study)
+]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.5"]     # examples/compare_models.py
+test = ["pytest"]
+
+[project.scripts]
+anicond = "anicond.app.cli:main"
+
+[tool.setuptools]
+packages = ["anicond", "anicond.app"]
+
+[tool.setuptools.package-data]
+anicond = ["models/**/*.py", "models/README.md", "tables/*.csv", "app/web/*.html"]

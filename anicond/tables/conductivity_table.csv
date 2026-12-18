@@ -1,0 +1,15 @@
+tissue_id,tissue,simnibs_tissue,conductivity_iso_1hz,conductivity_iso_10hz,conductivity_iso_50hz,conductivity_iso_2khz,conductivity_iso_3khz,conductivity_iso_10khz,wm_related,anisotropic,intracranial
+1,Blood_in,Blood,0.7,0.7,0.7,0.7,0.7,0.7,0,0,1
+2,Cancellous_bone,Spongy_bone,0.027,0.07556,0.0807,0.08184,0.08205,0.08262,0,0,0
+3,Cortical_bone,Compact_bone,0.008,0.02003,0.02005,0.02024,0.02029,0.02043,0,0,0
+4,Cerebellar,,0.2,0.04751,0.09526,0.1228,0.1256,0.1349,0,1,1
+5,CSF,CSF,1.8,2,2,2,2,2,0,0,1
+6,CSF_Meninges,,0.16,0.5003,0.5005,0.5009,0.501,0.5013,0,0,1
+7,Fat,Fat,0.08,0.03774,0.0404,0.04227,0.04253,0.04295,0,0,0
+8,GM,GM,0.2,0.02751,0.07526,0.1028,0.1056,0.1149,0,0,1
+9,Mucous_membrane,,0.13,0.06747,0.05327,0.06397,0.06505,0.06948,0,0,0
+10,Muscle,Muscle,0.16,0.202,0.2333,0.3295,0.3331,0.3408,0,0,0
+11,Scalp,Scalp,0.1,0.1,0.1,0.1,0.1,0.1,0,0,0
+12,Eye_humour,Eye_balls,1.5,1.5,1.5,1.5,1.5,1.5,0,0,0
+13,WM,WM,0.14,0.02766,0.05327,0.06397,0.06505,0.06948,1,1,1
+14,Brainstem,,0.14,0.02766,0.05327,0.06397,0.06505,0.06948,1,1,1

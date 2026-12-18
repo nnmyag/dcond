@@ -1,0 +1,5 @@
+model,n_voxels,s1_s3,angle_deg,seff_siso,perp_siso,tb_fallback,file,reference
+ISO,59395,1.0,,1.0,1.0,,IXI258_iso_seg.nii.gz,max |diff| 0.0e+00 S/m; 0 voxels > 1e-3 S/m
+DM,59395,2.4663,0.0,0.9931,0.7625,,IXI258_aniso_dm.nii.gz,max |diff| 3.7e-09 S/m; 0 voxels > 1e-3 S/m
+VN,59395,2.3224,0.0723,1.0939,0.8447,,IXI258_aniso_vn.nii.gz,max |diff| 1.5e-08 S/m; 0 voxels > 1e-3 S/m
+TB,59395,4.105,7.1599,1.0156,0.5663,0.3962,IXI258_aniso_tb.nii.gz,max |diff| 4.7e-04 S/m; 0 voxels > 1e-3 S/m

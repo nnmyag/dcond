@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>anicond: brain conductivity tensors</title>
+<style>
+  :root { --ink:#1d2433; --muted:#5b6475; --line:#d9dde5; --accent:#c2541b; --bg:#f6f7f9; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:18px 28px; background:#fff; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:20px; }
+  header p { margin:4px 0 0; color:var(--muted); }
+  main { display:grid; grid-template-columns:380px minmax(0,1fr); gap:20px; padding:20px 28px; align-items:start; }
+  section { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px 18px; }
+  h2 { font-size:15px; margin:0 0 10px; }
+  label { display:block; margin:8px 0 2px; color:var(--muted); font-size:13px; }
+  input[type=text], select { width:100%; padding:6px 8px; border:1px solid var(--line); border-radius:5px; font:inherit; }
+  .row { display:flex; gap:14px; flex-wrap:wrap; }
+  .row label { display:flex; align-items:center; gap:5px; margin:4px 0; color:var(--ink); font-size:14px; }
+  button { margin-top:14px; width:100%; padding:9px; border:0; border-radius:6px; background:var(--accent); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { background:#b9bec8; cursor:default; }
+  #custom { display:none; }
+  pre { background:#11151d; color:#d6dbe4; padding:10px 12px; border-radius:6px; height:190px; overflow:auto; font-size:12.5px; margin:0; white-space:pre-wrap; word-break:break-all; }
+  table { border-collapse:collapse; width:100%; font-size:14px; margin-top:6px; }
+  th, td { text-align:left; padding:5px 8px; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:600; }
+  td.num { font-variant-numeric:tabular-nums; }
+  .note { color:var(--muted); font-size:12.5px; margin-top:6px; overflow-wrap:anywhere; }
+  .viewer { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+  .viewer img { background:#000; border-radius:4px; image-rendering:pixelated; max-width:100%; }
+  .ctl { flex:1; min-width:210px; }
+  #slice:not([src]) { display:none; }
+  .err { color:#b3261e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>anicond: anisotropic brain conductivity</h1>
+  <p>Processed DWI + tissue labels &rarr; Iso, DM, VN and TB (tract-based) conductivity tensors</p>
+</header>
+<main>
+  <section>
+    <h2>1. Inputs</h2>
+    <div class="row">
+      <label><input type="radio" name="src" value="sample" checked> Sample subject (IXI258)</label>
+      <label><input type="radio" name="src" value="custom"> My data</label>
+    </div>
+    <div id="custom">
+      <label>Tissue labels on the DWI grid (.nii.gz, ids of Table A1)</label><input type="text" id="labels">
+      <label>Processed 4D DWI (.nii.gz) &mdash; not needed for Iso only</label><input type="text" id="dwi">
+      <label>b-values (.bval)</label><input type="text" id="bval">
+      <label>b-vectors (.bvec)</label><input type="text" id="bvec">
+      <label>Subject name (file prefix)</label><input type="text" id="subject" value="subject">
+    </div>
+    <h2 style="margin-top:16px">2. Models and frequency</h2>
+    <div class="row" id="models"></div>
+    <label>Conductivities</label>
+    <select id="freq"><option value="1hz">1 Hz (tDCS)</option><option value="10khz">10 kHz (TMS)</option></select>
+    <label>Output folder (empty: anicond_output/&lt;subject&gt;)</label><input type="text" id="out">
+    <button id="run">Run</button>
+    <div class="note">TB tracks the whole brain first: about 2 minutes for the sample subject.</div>
+  </section>
+
+  <div style="display:grid; gap:20px">
+    <section>
+      <h2>Log</h2>
+      <pre id="log">Ready.</pre>
+    </section>
+    <section>
+      <h2>Results</h2>
+      <div id="results" class="note">Run the pipeline to see the tensor measures.</div>
+    </section>
+    <section>
+      <h2>Slice viewer</h2>
+      <div class="viewer">
+        <img id="slice" alt="axial slice">
+        <div class="ctl">
+          <label>Layer</label><select id="layer"></select>
+          <label>Axial slice <span id="zlab"></span></label><input type="range" id="z" min="0" max="63" value="32" style="width:100%">
+          <p class="note">Colour: direction of &sigma;<sub>1</sub> (red left&ndash;right, green anterior&ndash;posterior, blue superior&ndash;inferior), brighter = more anisotropic. Grey: mean conductivity. Anterior up, subject's left on the left.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+let polling = null, lastLayers = "";
+
+async function init() {
+  const info = await (await fetch("/api/info")).json();
+  for (const [k, name] of Object.entries(info.models)) {
+    $("models").insertAdjacentHTML("beforeend",
+      `<label title="${name}"><input type="checkbox" value="${k}" checked> ${k.toUpperCase()}</label>`);
+  }
+  if (!info.sample) { document.querySelector("input[value=custom]").checked = true; toggle(); }
+  document.querySelectorAll("input[name=src]").forEach(r => r.onchange = toggle);
+  $("run").onclick = run;
+  $("layer").onchange = () => { setRange(); draw(); };
+  $("z").oninput = draw;
+  status();
+}
+function toggle() {
+  $("custom").style.display = document.querySelector("input[name=src]:checked").value === "custom" ? "block" : "none";
+}
+async function run() {
+  const body = {
+    source: document.querySelector("input[name=src]:checked").value,
+    models: [...document.querySelectorAll("#models input:checked")].map(c => c.value),
+    freq: $("freq").value, out: $("out").value.trim(),
+    labels: $("labels").value.trim(), dwi: $("dwi").value.trim(), bval: $("bval").value.trim(),
+    bvec: $("bvec").value.trim(), subject: $("subject").value.trim(),
+  };
+  const r = await fetch("/api/run", {method: "POST", body: JSON.stringify(body)});
+  const j = await r.json();
+  if (!j.ok) { $("log").textContent = j.error; return; }
+  $("run").disabled = true; lastLayers = "";
+  polling = setInterval(status, 1000);
+}
+async function status() {
+  const s = await (await fetch("/api/status")).json();
+  $("log").textContent = s.log.length ? s.log.join("\n") : "Ready.";
+  $("log").scrollTop = $("log").scrollHeight;
+  if (s.running) return;
+  $("run").disabled = false;
+  if (polling) { clearInterval(polling); polling = null; }
+  if (s.error) $("results").innerHTML = `<span class="err">Error: ${s.error}</span>`;
+  if (s.rows) {
+    let h = "<table><tr><th>Model</th><th>&sigma;<sub>1</sub>/&sigma;<sub>3</sub></th><th>angle (&deg;)</th><th>&sigma;<sub>eff</sub>/&sigma;<sub>iso</sub></th><th>vs study tensors</th></tr>";
+    for (const r of s.rows) h += `<tr><td>${r.model}</td><td class="num">${r.s1_s3.toFixed(2)}</td><td class="num">${r.angle_deg === null ? "&ndash;" : r.angle_deg.toFixed(1)}</td><td class="num">${r.seff_siso.toFixed(3)}</td><td>${r.reference || "&ndash;"}</td></tr>`;
+    h += `</table><p class="note">Means over ${s.rows[0].n_voxels} WM-related voxels. Files: ${s.out_dir}</p>`;
+    $("results").innerHTML = h;
+  }
+  const layers = s.layers.join(",");
+  if (layers && layers !== lastLayers) {
+    lastLayers = layers;
+    $("layer").innerHTML = s.layers.map(l => `<option value="${l}">${l === "fa" ? "DTI FA" : l.toUpperCase() + " tensor"}</option>`).join("");
+    $("layer").value = s.layers.includes("tb") ? "tb" : s.layers[s.layers.length - 1];
+    await setRange(); draw();
+  }
+}
+async function setRange() {
+  const j = await (await fetch(`/api/shape?layer=${$("layer").value}`)).json();
+  if (j.nz) { $("z").max = j.nz - 1; if (+$("z").value > j.nz - 1) $("z").value = Math.floor(j.nz / 2); }
+}
+function draw() {
+  if (!$("layer").value) return;
+  $("zlab").textContent = `(${$("z").value})`;
+  $("slice").src = `/api/slice.png?layer=${$("layer").value}&z=${$("z").value}&t=${Date.now()}`;
+}
+init();
+</script>
+</body>
+</html>
