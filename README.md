@@ -21,6 +21,7 @@ data/IXI258/           SAMPLE DATA: inputs/ (DWI, bval, bvec, labels) and refere
 results/IXI258/        the expected demo results: tensor measures (CSV), graphs (PNG), sigma_iso map
 examples/              DEMO SCRIPTS: example_1..3 (the three uses), example_4 (grids, FSL files), compare_models.py (model comparison)
 tests/                 TESTS: test_anicond.py (synthetic phantom; with --sample, the sample subject)
+                         install_requirements.py (check and install the packages the tests need, then run them)
 quickstart.py          install what is missing, then run the demo
 ```
 
@@ -57,6 +58,8 @@ python examples/compare_models.py                # model comparison as in the ma
 python examples/example_4_grids_and_files.py     # 4. resample tensors (1 mm), FSL dtifit tensors -> VN
 python tests/test_anicond.py [--sample]          # tests (15 s; --sample: the sample subject too, 5 min)
 ```
+
+**Tests on a new machine.** `python tests/install_requirements.py --run` checks the Python version and the packages in `requirements.txt` (installed, minimum version, importable), installs what is missing or too old with pip (into the Python that runs it; `--user` if it has no write permission), then runs the fast tests. Add `--sample` for the sample-subject tests, `--check` to only report, `--pytest` to also install pytest.
 
 The outputs go to `anicond_output/IXI258/`. The expected results are in `results/IXI258/`:
 
